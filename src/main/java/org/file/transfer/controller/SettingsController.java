@@ -3,6 +3,7 @@ package org.file.transfer.controller;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.stage.DirectoryChooser;
 import org.file.transfer.utils.SettingsManager;
 
@@ -13,22 +14,20 @@ public class SettingsController {
     @FXML
     private Label lblSavePath;
     @FXML
-    private RadioButton rbLan;
+    private ToggleGroup tgMode;
     @FXML
-    private RadioButton rbExternal;
+    private RadioButton rbLocal;
+    @FXML
+    private RadioButton rbPublic;
+    @FXML
+    private RadioButton rbHybrid;
 
     @FXML
     public void initialize() {
         lblSavePath.setText(SettingsManager.getInstance().getDownloadDirectory());
-        if (SettingsManager.getInstance().isAllowExternal()) {
-            rbExternal.setSelected(true);
-        } else {
-            rbLan.setSelected(true);
-        }
 
-        rbLan.selectedProperty().addListener((obs, old, isLan) -> {
-            SettingsManager.getInstance().setAllowExternal(!isLan);
-        });
+        // Load saved mode (mock logic for now)
+        // In real app, check SettingsManager
     }
 
     @FXML
@@ -43,6 +42,6 @@ public class SettingsController {
 
     @FXML
     private void testNetwork() {
-        // Implement ping test logic here
+        System.out.println("Testing network...");
     }
 }
