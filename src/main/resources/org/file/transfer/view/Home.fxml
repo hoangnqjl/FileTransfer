@@ -4,38 +4,58 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.geometry.Insets?>
 
-<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" 
-      fx:controller="org.file.transfer.controller.HomeController"
-      spacing="20" style="-fx-padding: 30;">
+<StackPane fx:id="rootPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" 
+      fx:controller="org.file.transfer.controller.HomeController">
+    
+    <VBox spacing="20" style="-fx-padding: 30;" styleClass="animated">
 
-    <Label text="Connection Info" styleClass="header-label"/>
+        <Label text="Connection Info" styleClass="header-label"/>
 
-    <HBox spacing="20">
-        <!-- Device Info Card -->
-        <VBox styleClass="card" HBox.hgrow="ALWAYS">
-            <Label text="Device Details" styleClass="card-title"/>
-            <VBox spacing="10">
-                  <Label text="Device Name" styleClass="label-subtitle"/>
-                  <Label fx:id="lblHostname" text="Loading..." styleClass="label-value"/>
-                  
-                  <Label text="Local IP Address" styleClass="label-subtitle"/>
-                  <Label fx:id="lblIp" text="Loading..." styleClass="label-value"/>
-                  
-                  <Label text="Public IP Address" styleClass="label-subtitle"/>
-                  <Label fx:id="lblPublicIp" text="Loading..." styleClass="label-value"/>
-                  
-                  <Button text="Refresh IP" onAction="#refreshIp" styleClass="button-secondary"/>
+        <HBox spacing="20">
+            <!-- Device Info Card -->
+            <VBox styleClass="card slide-in" HBox.hgrow="ALWAYS" spacing="15">
+                <Label text="📡 Device Details" styleClass="card-title"/>
+                <VBox spacing="10">
+                      <Label text="Device Name" styleClass="label-subtitle"/>
+                      <Label fx:id="lblHostname" text="Loading..." styleClass="label-value"/>
+                      
+                      <Separator/>
+                      
+                      <Label text="Local IP Address" styleClass="label-subtitle"/>
+                      <Label fx:id="lblIp" text="Loading..." styleClass="label-value"/>
+                      
+                      <Separator/>
+                      
+                      <Label text="Public IP Address" styleClass="label-subtitle"/>
+                      <Label fx:id="lblPublicIp" text="Loading..." styleClass="label-value"/>
+                      
+                      <Separator/>
+                      
+                      <Button text="🔄 Refresh IP" onAction="#refreshIp" styleClass="button-secondary" maxWidth="Infinity"/>
+                </VBox>
             </VBox>
-        </VBox>
 
-        <!-- Passkey Card -->
-        <VBox styleClass="card" HBox.hgrow="ALWAYS">
-            <Label text="Your Passkey" styleClass="card-title"/>
-            <VBox alignment="CENTER" spacing="15" VBox.vgrow="ALWAYS">
-                <Label fx:id="lblPasskey" text="------" style="-fx-font-size: 36px; -fx-font-weight: bold; -fx-text-fill: #2B3674;"/>
-                <Label text="Share this key with sender" style="-fx-text-fill: #A3AED0;"/>
-                <Button text="Generate New" onAction="#generateNewPasskey" styleClass="button-primary"/>
+            <!-- Passkey Card -->
+            <VBox styleClass="card slide-in" HBox.hgrow="ALWAYS" spacing="15">
+                <Label text="🔐 Your Passkey" styleClass="card-title"/>
+                <VBox alignment="CENTER" spacing="15" VBox.vgrow="ALWAYS">
+                    <Label fx:id="lblPasskey" text="------" style="-fx-font-size: 42px; -fx-font-weight: bold; -fx-text-fill: #4facfe;"/>
+                    <Label text="Share this key with sender" style="-fx-text-fill: #A3AED0; -fx-font-size: 13px;"/>
+                    <Button text="🎲 Generate New" onAction="#generateNewPasskey" styleClass="button-primary" maxWidth="Infinity"/>
+                </VBox>
             </VBox>
+        </HBox>
+        
+        <!-- Quick Info Card -->
+        <VBox styleClass="card" spacing="10">
+            <Label text="ℹ️ Quick Info" styleClass="card-title"/>
+            <Label text="• Files are transferred directly between peers using WebRTC technology" style="-fx-text-fill: #A3AED0; -fx-font-size: 12px;" wrapText="true"/>
+            <Label text="• Your passkey ensures secure file transfers" style="-fx-text-fill: #A3AED0; -fx-font-size: 12px;" wrapText="true"/>
+            <Label text="• Notifications will appear here when files are received" style="-fx-text-fill: #A3AED0; -fx-font-size: 12px;" wrapText="true"/>
         </VBox>
-    </HBox>
-</VBox>
+    </VBox>
+    
+    <!-- Notification Area (Overlay) -->
+    <VBox fx:id="notificationArea" alignment="TOP_RIGHT" spacing="10" pickOnBounds="false" 
+          style="-fx-padding: 20;" StackPane.alignment="TOP_RIGHT"/>
+</StackPane>

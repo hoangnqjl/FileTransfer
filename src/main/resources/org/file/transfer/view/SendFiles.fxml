@@ -1,70 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.PasswordField?>
-<?import javafx.scene.control.ProgressBar?>
-<?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
-<VBox spacing="30.0" style="-fx-background-color: #F4F7FE;" stylesheets="@../styles.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.file.transfer.controller.SendFilesController">
-   <padding>
-      <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
-   </padding>
-   <children>
-      <Label styleClass="title-label" text="Send Files" />
-      <HBox spacing="30.0">
-         <children>
-            <VBox fx:id="dropZone" alignment="CENTER" prefHeight="250.0" prefWidth="400.0" spacing="20.0" style="-fx-border-style: dashed; -fx-border-color: #A3AED0; -fx-border-width: 2; -fx-border-radius: 20; -fx-background-color: white; -fx-background-radius: 20;">
-               <children>
-                  <Label style="-fx-font-size: 48px;" text="☁" textFill="#4318ff" />
-                  <Label styleClass="info-label" text="Drag &amp; Drop files here" />
-                  <Label styleClass="subtitle-label" text="OR" />
-                  <Button fx:id="btnChoose" mnemonicParsing="false" onAction="#chooseFile" styleClass="button-primary" text="Browse Files" />
-                  <Label fx:id="lblSelectedFile" styleClass="highlight-value" text="No file selected" />
-               </children>
-            </VBox>
-            <VBox prefWidth="350.0" spacing="20.0" styleClass="card">
-               <children>
-                  <Label styleClass="section-header" text="RECIPIENT" />
-                  <VBox spacing="5.0">
-                     <children>
-                        <Label styleClass="info-label" text="IP Address" />
-                        <TextField fx:id="tfIp" promptText="e.g. 192.168.1.5" />
-                     </children>
-                  </VBox>
-                  <VBox spacing="5.0">
-                     <children>
-                        <Label styleClass="info-label" text="Passkey" />
-                        <PasswordField fx:id="tfPasskey" promptText="6-digit code" />
-                     </children>
-                  </VBox>
-                  <Button fx:id="btnSend" maxWidth="Infinity" mnemonicParsing="false" onAction="#sendFile" styleClass="button-primary" text="Send Now" />
-               </children>
-            </VBox>
-         </children>
-      </HBox>
-      <VBox spacing="10.0" styleClass="card">
-         <children>
-            <HBox alignment="CENTER_LEFT">
-               <children>
-                  <Label styleClass="section-header" text="TRANSFER STATUS" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <Label fx:id="lblStatus" styleClass="info-label" text="Ready" />
-               </children>
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" 
+      fx:controller="org.file.transfer.controller.SendFilesController"
+      spacing="20" style="-fx-padding: 30;" styleClass="animated">
+
+    <Label text="Send Files" styleClass="header-label"/>
+
+    <!-- File Selection Card -->
+    <VBox styleClass="card" spacing="15">
+        <Label text="Select File" styleClass="card-title"/>
+        
+        <!-- Drag & Drop Zone -->
+        <VBox fx:id="dropZone" styleClass="drop-zone" spacing="10" alignment="CENTER">
+            <Label text="📁" style="-fx-font-size: 48px;"/>
+            <Label text="Drag &amp; Drop files here" style="-fx-font-size: 16px; -fx-text-fill: #4facfe; -fx-font-weight: 600;"/>
+            <Label text="or" style="-fx-text-fill: #A3AED0;"/>
+            <Button text="Choose File" onAction="#chooseFile" styleClass="button-secondary"/>
+        </VBox>
+        
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Selected:" styleClass="label-subtitle"/>
+            <Label fx:id="lblSelectedFile" text="No file selected" styleClass="label-value"/>
+        </HBox>
+    </VBox>
+
+    <!-- Recipient Details Card -->
+    <VBox styleClass="card" spacing="15">
+        <Label text="Recipient Details" styleClass="card-title"/>
+        
+        <VBox spacing="5">
+            <Label text="IP Address" styleClass="label-subtitle"/>
+            <TextField fx:id="tfIp" promptText="e.g., 192.168.1.100" styleClass="text-field"/>
+        </VBox>
+        
+        <VBox spacing="5">
+            <Label text="Passkey" styleClass="label-subtitle"/>
+            <PasswordField fx:id="tfPasskey" promptText="Enter 6 digit passkey" styleClass="password-field"/>
+        </VBox>
+        
+        <HBox spacing="10">
+            <Button text="🔍 Test Connection" onAction="#testConnection" styleClass="button-secondary" HBox.hgrow="ALWAYS"/>
+            <Button text="📤 Send File" onAction="#sendFile" styleClass="button-primary" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
+
+    <!-- Transfer Status Card -->
+    <VBox styleClass="card" spacing="15">
+        <Label text="Transfer Status" styleClass="card-title"/>
+        
+        <VBox spacing="8">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label text="Status:" styleClass="label-subtitle"/>
+                <Label fx:id="lblStatus" text="Ready" styleClass="status-pending"/>
             </HBox>
-            <ProgressBar fx:id="progressBar" maxWidth="Infinity" progress="0.0" />
-            <HBox>
-               <children>
-                  <Label fx:id="lblSpeed" styleClass="info-label" text="0 KB/s" />
-                  <Region HBox.hgrow="ALWAYS" />
-                  <Label fx:id="lblTime" styleClass="info-label" text="--:--" />
-               </children>
+            
+            <ProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity" styleClass="progress-bar-large"/>
+            
+            <HBox spacing="30">
+                <VBox spacing="2">
+                    <Label text="Speed" styleClass="label-subtitle"/>
+                    <Label fx:id="lblSpeed" text="0 KB/s" style="-fx-font-size: 16px; -fx-font-weight: 600; -fx-text-fill: #4facfe;"/>
+                </VBox>
+                
+                <VBox spacing="2">
+                    <Label text="Time Remaining" styleClass="label-subtitle"/>
+                    <Label fx:id="lblTime" text="--:--" style="-fx-font-size: 16px; -fx-font-weight: 600; -fx-text-fill: #4facfe;"/>
+                </VBox>
             </HBox>
-         </children>
-      </VBox>
-   </children>
+        </VBox>
+    </VBox>
 </VBox>
