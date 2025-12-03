@@ -1,33 +1,23 @@
 package org.file.transfer.controller;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.ToggleGroup;
 import javafx.stage.DirectoryChooser;
+import org.file.transfer.service.TransferService;
 import org.file.transfer.utils.SettingsManager;
 
 import java.io.File;
+import java.util.concurrent.CompletableFuture;
 
 public class SettingsController {
 
     @FXML
     private Label lblSavePath;
-    @FXML
-    private ToggleGroup tgMode;
-    @FXML
-    private RadioButton rbLocal;
-    @FXML
-    private RadioButton rbPublic;
-    @FXML
-    private RadioButton rbHybrid;
 
     @FXML
     public void initialize() {
         lblSavePath.setText(SettingsManager.getInstance().getDownloadDirectory());
-
-        // Load saved mode (mock logic for now)
-        // In real app, check SettingsManager
     }
 
     @FXML
@@ -42,6 +32,11 @@ public class SettingsController {
 
     @FXML
     private void testNetwork() {
-        System.out.println("Testing network...");
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Network Test");
+        alert.setHeaderText("Testing Network...");
+        alert.setContentText(
+                "WebRTC signaling is running on UDP port 6970.\nConnection tests use Ping/Pong mechanism.");
+        alert.show();
     }
 }

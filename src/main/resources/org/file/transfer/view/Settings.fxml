@@ -22,22 +22,21 @@
     </VBox>
 
     <VBox styleClass="card" spacing="15">
-        <Label text="Network &amp; Transfer" styleClass="card-title"/>
+        <Label text="Network Information" styleClass="card-title"/>
         
         <VBox spacing="10">
-            <Label text="Transfer Mode" styleClass="label-subtitle"/>
-            <RadioButton fx:id="rbLocal" text="Local Network (UDP Signaling)" selected="true">
-                <toggleGroup>
-                    <ToggleGroup fx:id="tgMode"/>
-                </toggleGroup>
-            </RadioButton>
-            <RadioButton fx:id="rbPublic" text="Public Network (WebRTC)" toggleGroup="$tgMode"/>
-            <RadioButton fx:id="rbHybrid" text="Hybrid (Auto-detect)" toggleGroup="$tgMode"/>
+            <Label text="Transfer Protocol" styleClass="label-subtitle"/>
+            <Label text="WebRTC P2P (Auto-detects LAN/WAN)" style="-fx-text-fill: #4facfe; -fx-font-weight: 600;"/>
+            
+            <Separator/>
+            
+            <Label text="Signaling Port" styleClass="label-subtitle"/>
+            <Label text="UDP 6970" styleClass="label-value"/>
         </VBox>
         
         <Separator/>
         
-        <Button text="Test Network Connection" onAction="#testNetwork" styleClass="button-secondary"/>
+        <Button text="🔍 Test Network Connection" onAction="#testNetwork" styleClass="button-secondary"/>
     </VBox>
 
 </VBox>

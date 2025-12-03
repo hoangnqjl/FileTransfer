@@ -7,6 +7,7 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
+import org.file.transfer.network.webrtc.WebRTCManager;
 import org.file.transfer.service.TransferService;
 
 import java.io.File;
@@ -71,7 +72,7 @@ public class SendFilesController {
     }
 
     private void updateFileSelection() {
-        lblSelectedFile.setText(selectedFile.getName());
+        lblSelectedFile.setText(selectedFile.getName() + " (" + formatSize(selectedFile.length()) + ")");
         setStatus("pending", "Ready to send");
         progressBar.setProgress(0);
         lblSpeed.setText("0 KB/s");
@@ -115,8 +116,8 @@ public class SendFilesController {
         String ip = tfIp.getText();
         String passkey = tfPasskey.getText();
 
-        if (ip.isEmpty() || passkey.isEmpty()) {
-            showNotification("Error", "Please enter IP and passkey", "error");
+        if (ip.isEmpty()) {
+            showNotification("Error", "Please enter IP address", "error");
             return;
         }
 
@@ -136,54 +137,36 @@ public class SendFilesController {
                 }
 
                 // Peer is online, proceed with transfer
-                startFileTransfer(ip, passkey);
+                startFileTransfer(ip);
             });
         });
     }
 
-    private void startFileTransfer(String ip, String passkey) {
+    private void startFileTransfer(String ip) {
         setStatus("sending", "Sending file...");
 
-        new Thread(() -> {
-            try {
-                TransferService.getInstance().getWebRTCManager().connectTo(ip);
-
-                // Simulate transfer
-                long fileSize = selectedFile.length();
-                long sent = 0;
-                long startTime = System.currentTimeMillis();
-
-                while (sent < fileSize) {
-                    Thread.sleep(100);
-                    sent += 1024 * 1024; // 1MB chunks
-                    if (sent > fileSize)
-                        sent = fileSize;
-
-                    long currentSent = sent;
-                    long now = System.currentTimeMillis();
-                    double percent = (double) currentSent / fileSize;
-                    double speedKB = currentSent / ((now - startTime) / 1000.0) / 1024.0;
-                    long remainingSeconds = speedKB > 0 ? (long) ((fileSize - currentSent) / 1024.0 / speedKB) : 0;
-
-                    Platform.runLater(() -> {
-                        progressBar.setProgress(percent);
-                        lblSpeed.setText(String.format("%.2f KB/s", speedKB));
-                        lblTime.setText(formatTime(remainingSeconds));
-                    });
-                }
-
-                Platform.runLater(() -> {
-                    setStatus("sent", "Transfer complete");
-                    showNotification("Success", "File sent successfully", "success");
-                });
-
-            } catch (InterruptedException e) {
-                Platform.runLater(() -> {
-                    setStatus("error", "Transfer failed");
-                    showNotification("Error", "Transfer interrupted", "error");
-                });
+        WebRTCManager.FileTransferCallback callback = new WebRTCManager.FileTransferCallback() {
+            @Override
+            public void onProgress(double percent, double speedKB, long remainingSeconds) {
+                progressBar.setProgress(percent);
+                lblSpeed.setText(String.format("%.2f KB/s", speedKB));
+                lblTime.setText(formatTime(remainingSeconds));
             }
-        }).start();
+
+            @Override
+            public void onComplete() {
+                setStatus("sent", "Transfer complete");
+                showNotification("Success", "File sent successfully", "success");
+            }
+
+            @Override
+            public void onError(String message) {
+                setStatus("error", "Transfer failed: " + message);
+                showNotification("Error", "Transfer failed: " + message, "error");
+            }
+        };
+
+        TransferService.getInstance().getWebRTCManager().sendFile(selectedFile, ip, callback);
     }
 
     private void setStatus(String status, String message) {
@@ -199,7 +182,6 @@ public class SendFilesController {
     }
 
     private void showNotification(String title, String message, String type) {
-        // This will be enhanced with proper toast notification UI
         Alert alert = new Alert(
                 type.equals("error") ? Alert.AlertType.ERROR
                         : type.equals("warning") ? Alert.AlertType.WARNING : Alert.AlertType.INFORMATION);
@@ -213,5 +195,13 @@ public class SendFilesController {
         long m = seconds / 60;
         long s = seconds % 60;
         return String.format("%02d:%02d", m, s);
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes < 1024)
+            return bytes + " B";
+        if (bytes < 1024 * 1024)
+            return String.format("%.2f KB", bytes / 1024.0);
+        return String.format("%.2f MB", bytes / (1024.0 * 1024));
     }
 }
