@@ -1,6 +1,7 @@
 package org.file.transfer.network;
 
 import org.file.transfer.model.FilePacket;
+import org.file.transfer.utils.Logger;
 
 import java.io.*;
 import java.net.*;
@@ -17,12 +18,12 @@ public class FileReceiver {
     public FileReceiver(TransferManager manager, int requestedPort, String passkey) throws SocketException {
         this.myPasskey = passkey;
 
-        // Tạo socket với port cố định (6969)
+        // Bind socket to fixed port
         this.socket = new DatagramSocket(requestedPort);
 
-        int actualPort = socket.getLocalPort(); // Lấy port thật
+        int actualPort = socket.getLocalPort();
 
-        // 🔥 LẤY IP THẬT CỦA MÁY
+        // Get local IP
         String localIp;
         try {
             localIp = InetAddress.getLocalHost().getHostAddress();
@@ -30,22 +31,27 @@ public class FileReceiver {
             localIp = "Unknown";
         }
 
-        System.out.println("[DEBUG] FileReceiver: Bind tại " + localIp + ":" + actualPort + " | Passkey: " + myPasskey);
+        Logger.log("[RECEIVER] ═══════════════════════════════════");
+        Logger.log("[RECEIVER] Bound to: " + localIp + ":" + actualPort);
+        Logger.log("[RECEIVER] Passkey: " + myPasskey);
+        Logger.log("[RECEIVER] ═══════════════════════════════════");
 
         this.fileSender = new FileSender(manager);
         startReceivingLoop();
     }
 
-    // PHƯƠNG THỨC BẮT BUỘC PHẢI CÓ
     public int getPort() {
         return socket.getLocalPort();
     }
 
-    // PHƯƠNG THỨC BẮT BUỘC PHẢI CÓ
+    public DatagramSocket getSocket() {
+        return socket;
+    }
+
     public void close() {
         if (socket != null && !socket.isClosed()) {
             socket.close();
-            System.out.println("[DEBUG] FileReceiver: Đã đóng cổng " + getPort());
+            Logger.log("[RECEIVER] Socket closed on port " + getPort());
         }
     }
 
@@ -58,7 +64,7 @@ public class FileReceiver {
                     socket.receive(packet);
                     String senderIp = packet.getAddress().getHostAddress();
 
-                    // Xử lý gói tin nhỏ (PING hoặc AUTH)
+                    // Handle small packets (PING, AUTH, or PUNCH)
                     if (packet.getLength() < 200) {
                         String msg = new String(packet.getData(), 0, packet.getLength());
 
@@ -69,20 +75,28 @@ public class FileReceiver {
                                     pong.getBytes(), pong.length(),
                                     packet.getAddress(), packet.getPort());
                             socket.send(reply);
+                            Logger.log("[RECEIVER] ← PING from " + senderIp + ":" + packet.getPort());
+                            Logger.log("[RECEIVER] → PONG");
                             continue;
                         }
 
-                        // 2. AUTH REQUEST: "AUTH_REQUEST:<PASSKEY>"
+                        // 2. HOLE PUNCH packets
+                        if (HolePunchingManager.isPunchPacket(msg)) {
+                            HolePunchingManager.handleIncomingPunch(socket, packet, msg);
+                            continue;
+                        }
+
+                        // 3. AUTH REQUEST: "AUTH_REQUEST:<PASSKEY>"
                         if (msg.startsWith("AUTH_REQUEST:")) {
                             String receivedPasskey = msg.split(":")[1];
                             String responseMsg;
                             if (this.myPasskey.equals(receivedPasskey)) {
                                 authenticatedIps.add(senderIp);
                                 responseMsg = "AUTH_RESPONSE:OK";
-                                System.out.println("[DEBUG] Auth SUCCESS for " + senderIp);
+                                Logger.log("[RECEIVER] ✓ AUTH SUCCESS from " + senderIp + ":" + packet.getPort());
                             } else {
                                 responseMsg = "AUTH_RESPONSE:FAIL";
-                                System.out.println("[DEBUG] Auth FAILED for " + senderIp + " (Wrong Passkey: "
+                                Logger.log("[RECEIVER] ✗ AUTH FAILED from " + senderIp + " (Wrong Passkey: "
                                         + receivedPasskey + ")");
                             }
                             DatagramPacket reply = new DatagramPacket(
@@ -93,9 +107,9 @@ public class FileReceiver {
                         }
                     }
 
-                    // 3. FILE PACKET (Chỉ nhận nếu đã xác thực)
+                    // 4. FILE PACKET (Only if authenticated)
                     if (!authenticatedIps.contains(senderIp)) {
-                        System.out.println("[WARN] Từ chối gói tin từ IP chưa xác thực: " + senderIp);
+                        Logger.log("[RECEIVER] ✗ Rejected unauthenticated packet from: " + senderIp);
                         continue;
                     }
 
@@ -103,12 +117,12 @@ public class FileReceiver {
                     if (!org.file.transfer.utils.SettingsManager.getInstance().isAllowExternal()) {
                         InetAddress senderAddr = packet.getAddress();
                         if (!senderAddr.isSiteLocalAddress() && !senderAddr.isLoopbackAddress()) {
-                            System.out.println("[WARN] Blocked external connection from: " + senderIp);
+                            Logger.log("[RECEIVER] ✗ Blocked external connection from: " + senderIp);
                             continue;
                         }
                     }
 
-                    // Xử lý file packet
+                    // Parse and handle file packet
                     ObjectInputStream ois = new ObjectInputStream(
                             new ByteArrayInputStream(packet.getData(), 0, packet.getLength()));
                     FilePacket fp = (FilePacket) ois.readObject();
@@ -120,7 +134,11 @@ public class FileReceiver {
                     if (socket.isClosed())
                         break;
                 } catch (Exception e) {
-                    System.out.println("[DEBUG] Lỗi nhận packet: " + e.getMessage());
+                    // Don't log every error, as punch packets may cause ClassNotFoundException
+                    // Only log if it's not a common error
+                    if (!e.getMessage().contains("local class incompatible")) {
+                        Logger.log("[RECEIVER] Packet handling error: " + e.getMessage());
+                    }
                 }
             }
         }).start();
@@ -134,6 +152,13 @@ public class FileReceiver {
             // Create file if first packet
             if (fp.packetId() == 0) {
                 outputFile.createNewFile();
+                Logger.log("[RECEIVER] ═══════════════════════════════════");
+                Logger.log("[RECEIVER] New file transfer started");
+                Logger.log("[RECEIVER] File: " + fp.fileName());
+                Logger.log("[RECEIVER] Size: " + fp.fileSize() + " bytes");
+                Logger.log("[RECEIVER] Packets: " + fp.totalPackets());
+                Logger.log("[RECEIVER] From: " + fromIp.getHostAddress());
+                Logger.log("[RECEIVER] ═══════════════════════════════════");
             }
 
             // Write data to file
@@ -145,12 +170,22 @@ public class FileReceiver {
 
             // If last packet, notify completion
             if (fp.isLast()) {
-                System.out.println("[DEBUG] File received: " + outputFile.getAbsolutePath());
-                // In a real app, we would notify the UI service here
+                Logger.log("[RECEIVER] ═══════════════════════════════════");
+                Logger.log("[RECEIVER] ✓✓✓ FILE RECEIVED! ✓✓✓");
+                Logger.log("[RECEIVER] File: " + outputFile.getName());
+                Logger.log("[RECEIVER] Path: " + outputFile.getAbsolutePath());
+                Logger.log("[RECEIVER] ═══════════════════════════════════");
+            } else {
+                // Log progress every 100 packets
+                if (fp.packetId() % 100 == 0) {
+                    double progress = (double) fp.packetId() / fp.totalPackets() * 100;
+                    Logger.log("[RECEIVER] Progress: " + String.format("%.1f%%", progress) +
+                            " (" + fp.packetId() + "/" + fp.totalPackets() + ")");
+                }
             }
 
         } catch (IOException e) {
-            System.out.println("[ERROR] Failed to save file: " + e.getMessage());
+            Logger.log("[RECEIVER] ✗ Failed to save file: " + e.getMessage());
         }
     }
 }

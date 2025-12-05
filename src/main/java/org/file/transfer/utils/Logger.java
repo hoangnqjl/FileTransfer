@@ -1,6 +1,10 @@
 package org.file.transfer.utils;
 
 public class Logger {
+    public static void log(String msg) {
+        System.out.println(msg);
+    }
+
     public static void info(String msg) {
         System.out.println("[INFO] " + msg);
     }

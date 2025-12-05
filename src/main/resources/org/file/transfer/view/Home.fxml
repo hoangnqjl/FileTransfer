@@ -26,24 +26,30 @@
                   </Button>
                </children>
             </VBox>
-            <VBox prefHeight="200.0" prefWidth="300.0" styleClass="card">
+            <VBox prefHeight="200.0" prefWidth="350.0" spacing="15.0" styleClass="card">
                <children>
                   <Label styleClass="section-header" text="CONNECTION INFO" />
                   <HBox spacing="10.0">
                      <children>
-                        <Label styleClass="info-label" text="IP Address:" />
-                        <Label fx:id="lblIp" styleClass="highlight-value" text="Detecting..." />
+                        <Label styleClass="info-label" text="Local Address:" />
+                        <Label fx:id="lblLocalAddress" style="-fx-font-weight: bold; -fx-text-fill: #2B3674;" text="Detecting..." />
                      </children>
                   </HBox>
                   <HBox spacing="10.0">
                      <children>
-                        <Label styleClass="info-label" text="Hostname:" />
-                        <Label fx:id="lblHostname" styleClass="highlight-value" text="Unknown" />
+                        <Label styleClass="info-label" text="Public Address:" />
+                        <Label fx:id="lblPublicAddress" style="-fx-font-weight: bold; -fx-text-fill: #4318FF;" text="Discovering..." />
                      </children>
                   </HBox>
-                  <Button mnemonicParsing="false" onAction="#refreshIp" styleClass="button-icon" text="Refresh IP">
+                  <HBox spacing="10.0">
+                     <children>
+                        <Label styleClass="info-label" text="NAT Type:" />
+                        <Label fx:id="lblNATType" style="-fx-font-weight: bold; -fx-text-fill: #05CD99;" text="Unknown" />
+                     </children>
+                  </HBox>
+                  <Button mnemonicParsing="false" onAction="#refreshInfo" styleClass="button-icon" text="Refresh Info">
                      <VBox.margin>
-                        <Insets top="20.0" />
+                        <Insets top="10.0" />
                      </VBox.margin>
                   </Button>
                </children>

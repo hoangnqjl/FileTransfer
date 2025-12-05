@@ -86,35 +86,25 @@ public class SendFilesController {
         if (selectedFile == null)
             return;
 
-        String ip = tfIp.getText();
         String passkey = tfPasskey.getText();
 
         // Basic validation
-        if (ip.isEmpty() || passkey.isEmpty()) {
-            lblStatus.setText("Invalid Input");
+        if (passkey.isEmpty()) {
+            lblStatus.setText("Please enter passkey");
             return;
         }
 
-        lblStatus.setText("Sending...");
+        lblStatus.setText("Looking up peer...");
+        btnSend.setDisable(true);
 
-        // Use a thread to send so we don't block UI
-        new Thread(() -> {
-            // We need to access TransferManager via Service
-            // Note: We need to pass a callback to update UI
-            // For this refactor, we might need to update TransferManager to accept a
-            // listener
-            // Or we can pass 'this' if we make SendFilesController implement an interface
-
-            // TEMPORARY: We need to bridge the old TransferManager to this new controller
-            // Ideally, TransferManager should take a 'TransferListener' interface
-
-            TransferService.getInstance().getTransferManager().authenticateAndSend(selectedFile, ip, passkey, this);
-        }).start();
+        // Send file using passkey (will lookup via rendezvous)
+        TransferService.getInstance().getTransferManager().authenticateAndSend(selectedFile, passkey, this);
     }
 
     // Callbacks called by TransferManager/FileSender
     public void updateProgress(double percent, double speedKB, long remainingSeconds) {
         Platform.runLater(() -> {
+            lblStatus.setText("Sending...");
             progressBar.setProgress(percent);
             lblSpeed.setText(String.format("%.2f KB/s", speedKB));
             lblTime.setText(formatTime(remainingSeconds));
@@ -123,17 +113,24 @@ public class SendFilesController {
 
     public void onTransferComplete() {
         Platform.runLater(() -> {
-            lblStatus.setText("Completed");
+            lblStatus.setText("✓ Transfer Complete!");
             progressBar.setProgress(1.0);
+            btnSend.setDisable(false);
         });
     }
 
     public void onTransferFrozen() {
         Platform.runLater(() -> {
-            // Do NOT show error. Just freeze.
-            // Maybe update status text to indicate waiting, or just leave as is per
-            // requirement
-            lblStatus.setText("Sending..."); // Keep it looking active or just "..."
+            lblStatus.setText("Connection frozen...");
+            btnSend.setDisable(false);
+        });
+    }
+
+    public void onTransferFailed(String reason) {
+        Platform.runLater(() -> {
+            lblStatus.setText("✗ Failed: " + reason);
+            progressBar.setProgress(0);
+            btnSend.setDisable(false);
         });
     }
 

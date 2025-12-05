@@ -4,6 +4,7 @@ module org.file.transfer {
     requires java.sql;
     requires java.prefs;
     requires java.desktop;
+    requires webrtc.java;
 
     opens org.file.transfer to javafx.fxml;
 
