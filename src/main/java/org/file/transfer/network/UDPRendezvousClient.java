@@ -40,7 +40,9 @@ public class UDPRendezvousClient {
 
         DatagramSocket socket = null;
         try {
-            socket = new DatagramSocket(localPort);
+            // Use temporary socket (random port) to avoid "Address already in use"
+            // The receiver already has port 15115 bound
+            socket = new DatagramSocket();
             socket.setSoTimeout(TIMEOUT_MS);
 
             InetAddress serverAddress = InetAddress.getByName(rendezvousServerHost);
@@ -88,7 +90,8 @@ public class UDPRendezvousClient {
 
         DatagramSocket socket = null;
         try {
-            socket = new DatagramSocket(localPort);
+            // Use temporary socket (random port) to avoid "Address already in use"
+            socket = new DatagramSocket();
             socket.setSoTimeout(TIMEOUT_MS);
 
             InetAddress serverAddress = InetAddress.getByName(rendezvousServerHost);

@@ -39,10 +39,15 @@
                   <VBox spacing="5.0">
                      <children>
                         <Label styleClass="info-label" text="Passkey" />
-                        <PasswordField fx:id="tfPasskey" promptText="6-digit code" />
+                        <PasswordField fx:id="tfPasskey" promptText="Enter 6-digit passkey" />
                      </children>
                   </VBox>
-                  <Button fx:id="btnSend" maxWidth="Infinity" mnemonicParsing="false" onAction="#sendFile" styleClass="button-primary" text="Send Now" />
+                  <HBox spacing="10.0">
+                     <children>
+                        <Button fx:id="btnSend" maxWidth="Infinity" mnemonicParsing="false" onAction="#sendFile" styleClass="button-primary" text="Send Now" HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#testConnection" styleClass="button-secondary" text="Test" />
+                     </children>
+                  </HBox>
                </children>
             </VBox>
          </children>

@@ -183,6 +183,11 @@ public class TransferManager {
         }).start();
     }
 
+    public boolean testPeerConnection(String passkey) {
+        PeerOnlineChecker checker = new PeerOnlineChecker(rendezvousClient, fileReceiver.getSocket());
+        return checker.isPeerOnline(passkey);
+    }
+
     // Getters for STUN information
     public String getMyPasskey() {
         return myPasskey;

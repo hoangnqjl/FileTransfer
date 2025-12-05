@@ -83,8 +83,10 @@ public class SendFilesController {
 
     @FXML
     private void sendFile() {
-        if (selectedFile == null)
+        if (selectedFile == null) {
+            lblStatus.setText("Please select a file first");
             return;
+        }
 
         String passkey = tfPasskey.getText();
 
@@ -94,11 +96,43 @@ public class SendFilesController {
             return;
         }
 
-        lblStatus.setText("Looking up peer...");
+        lblStatus.setText("Checking if peer is online...");
         btnSend.setDisable(true);
 
-        // Send file using passkey (will lookup via rendezvous)
+        // The online check is now built into authenticateAndSend()
+        // It will automatically check peer status before sending
         TransferService.getInstance().getTransferManager().authenticateAndSend(selectedFile, passkey, this);
+    }
+
+    /**
+     * Test connection to peer without sending file
+     */
+    @FXML
+    private void testConnection() {
+        String passkey = tfPasskey.getText();
+
+        if (passkey.isEmpty()) {
+            lblStatus.setText("Please enter passkey");
+            return;
+        }
+
+        lblStatus.setText("Testing peer connection...");
+        btnSend.setDisable(true);
+
+        new Thread(() -> {
+            boolean online = TransferService.getInstance()
+                    .getTransferManager()
+                    .testPeerConnection(passkey);
+
+            Platform.runLater(() -> {
+                if (online) {
+                    lblStatus.setText("✓ Peer is ONLINE and reachable!");
+                } else {
+                    lblStatus.setText("✗ Peer is OFFLINE or unreachable");
+                }
+                btnSend.setDisable(false);
+            });
+        }).start();
     }
 
     // Callbacks called by TransferManager/FileSender
