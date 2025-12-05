@@ -6,6 +6,7 @@ import org.file.transfer.service.TransferService;
 import org.file.transfer.utils.Logger;
 
 import java.io.File;
+<<<<<<< HEAD
 import java.net.SocketException;
 import java.util.Random;
 
@@ -84,16 +85,69 @@ public class TransferManager {
             }).start();
 
             return fileReceiver.getPort();
+=======
+import java.net.*;
+
+public class TransferManager {
+    private final MainController controller;
+    private FileSender fileSender;
+    private FileReceiver fileReceiver;
+    private boolean isRunning = false;
+
+    public TransferManager(MainController controller) {
+        this.controller = controller;
+    }
+
+    /**
+     * Trả về cổng đang lắng nghe (dùng để hiển thị hoặc thông báo cho người khác)
+     */
+    public int getListeningPort() {
+        if (fileReceiver != null) {
+            return fileReceiver.getPort();
+        }
+        return -1; // chưa khởi động
+    }
+
+
+    /**
+     * Khởi động lắng nghe
+     * @param requestedPort 0 = random, > 0 = cố định port
+     * @return cổng thực tế đang dùng
+     */
+    public synchronized int startListening(int requestedPort) {
+        if (isRunning) {
+            System.out.println("[DEBUG] Đã đang lắng nghe, bỏ qua startListening()");
+            return fileReceiver != null ? fileReceiver.getPort() : -1;
+        }
+
+        try {
+            fileSender = new FileSender(this);
+            fileReceiver = new FileReceiver(this, requestedPort); // truyền port vào đây
+            isRunning = true;
+
+            int actualPort = fileReceiver.getPort();
+            System.out.println("[DEBUG] TransferManager: Đã khởi động thành công trên cổng " + actualPort);
+            controller.setListeningPort(actualPort); // cập nhật giao diện
+            return actualPort;
+>>>>>>> parent of 6cc026f (update new)
 
         } catch (Exception e) {
             Logger.log("[INIT] ✗ Failed to start listening: " + e.getMessage());
             e.printStackTrace();
+<<<<<<< HEAD
+=======
+            controller.transferFailed("Không thể khởi động mạng: " + e.getMessage());
+>>>>>>> parent of 6cc026f (update new)
             return -1;
         }
     }
 
     /**
+<<<<<<< HEAD
      * Register with rendezvous server
+=======
+     * DỪNG HOÀN TOÀN – GIẢI PHÓNG CỔNG (QUAN TRỌNG KHI ĐỔI PORT)
+>>>>>>> parent of 6cc026f (update new)
      */
     private void registerWithRendezvous() {
         Logger.log("[INIT] Registering with rendezvous server...");
@@ -115,6 +169,7 @@ public class TransferManager {
         }
     }
 
+<<<<<<< HEAD
     /**
      * Authenticate and send file with hole punching support
      */
@@ -191,6 +246,21 @@ public class TransferManager {
     // Getters for STUN information
     public String getMyPasskey() {
         return myPasskey;
+=======
+    // Gửi file
+    public void sendFile(File file, String ip, int port) {
+        if (!isRunning || fileSender == null) {
+            controller.transferFailed("Chưa khởi động mạng!");
+            return;
+        }
+        System.out.println("[DEBUG] TransferManager: Bắt đầu gửi file tới " + ip + ":" + port);
+        fileSender.sendFile(file, ip, port);
+    }
+
+    // Test kết nối
+    public boolean testConnection(String ip, int port) {
+        return fileSender != null && fileSender.testConnection(ip, port);
+>>>>>>> parent of 6cc026f (update new)
     }
 
     public void regeneratePasskey() {

@@ -10,13 +10,18 @@ public class FileSender {
     private final TransferManager manager;
     private final DatagramSocket socket;
 
+    // NHẬN TransferManager → LẤY CONTROLLER TỪ ĐÓ
     public FileSender(TransferManager manager) throws SocketException {
         this.manager = manager;
+<<<<<<< HEAD
         this.socket = new DatagramSocket();
+=======
+        this.controller = manager.getController();
+        this.socket = new DatagramSocket(); // socket riêng để gửi
+>>>>>>> parent of 6cc026f (update new)
         System.out.println("[DEBUG] FileSender: Khởi tạo thành công");
     }
 
-    // === TEST KẾT NỐI ===
     public boolean testConnection(String ip, int port) {
         try (DatagramSocket temp = new DatagramSocket()) {
             temp.setSoTimeout(3000);
@@ -36,6 +41,7 @@ public class FileSender {
         }
     }
 
+<<<<<<< HEAD
     // === HANDSHAKE (XÁC THỰC) ===
     public boolean performHandshake(String ip, int port, String passkey) {
         try {
@@ -150,14 +156,18 @@ public class FileSender {
         } catch (Exception e) {
             e.printStackTrace();
         }
+=======
+    public void sendFile(File file, String ip, int port) {
+        // Code gửi file của bạn (giữ nguyên)
+        controller.updateStatus("Đang gửi " + file.getName() + "...");
+        // ... phần còn lại
+>>>>>>> parent of 6cc026f (update new)
     }
 
-    // === GỬI ACK ===
     public void sendAck(int packetId, InetAddress address, int port) {
         try {
-            String ackMsg = "ACK_" + packetId;
-            DatagramPacket packet = new DatagramPacket(
-                    ackMsg.getBytes(), ackMsg.length(), address, port);
+            byte[] ack = ("ACK_" + packetId).getBytes();
+            DatagramPacket packet = new DatagramPacket(ack, ack.length, address, port);
             socket.send(packet);
         } catch (Exception e) {
             System.out.println("[DEBUG] Gửi ACK lỗi: " + e.getMessage());

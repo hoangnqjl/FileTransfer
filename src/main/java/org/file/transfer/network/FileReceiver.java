@@ -1,20 +1,27 @@
 package org.file.transfer.network;
 
+<<<<<<< HEAD
+=======
+import org.file.transfer.controller.MainController;
+>>>>>>> parent of 6cc026f (update new)
 import org.file.transfer.model.FilePacket;
 import org.file.transfer.utils.Logger;
 
 import java.io.*;
 import java.net.*;
+<<<<<<< HEAD
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
+=======
+import java.nio.file.*;
+>>>>>>> parent of 6cc026f (update new)
 
 public class FileReceiver {
     private final DatagramSocket socket;
     private final FileSender fileSender;
-    private final String myPasskey;
-    private final Set<String> authenticatedIps = Collections.synchronizedSet(new HashSet<>());
 
+<<<<<<< HEAD
     public FileReceiver(TransferManager manager, int requestedPort, String passkey) throws SocketException {
         this.myPasskey = passkey;
 
@@ -35,6 +42,24 @@ public class FileReceiver {
         Logger.log("[RECEIVER] Bound to: " + localIp + ":" + actualPort);
         Logger.log("[RECEIVER] Passkey: " + myPasskey);
         Logger.log("[RECEIVER] ═══════════════════════════════════");
+=======
+    public FileReceiver(TransferManager manager, int requestedPort) throws SocketException {
+        this.manager = manager;
+        this.controller = manager.getController();
+
+        // Tạo socket với port random hoặc cố định
+        this.socket = requestedPort == 0
+                ? new DatagramSocket(0)
+                : new DatagramSocket(requestedPort);
+
+        int actualPort = socket.getLocalPort();   // ← LẤY CỔNG THẬT Ở ĐÂY
+
+        System.out.println("[DEBUG] FileReceiver: Đã bind vào cổng " + actualPort);
+
+        // GỌI NGAY ĐỂ HIỂN THỊ LÊN GIAO DIỆN
+        controller.setListeningPort(actualPort);
+        controller.updateStatus("Đang lắng nghe trên cổng " + actualPort + "...");
+>>>>>>> parent of 6cc026f (update new)
 
         this.fileSender = new FileSender(manager);
         startReceivingLoop();
@@ -62,23 +87,26 @@ public class FileReceiver {
                 try {
                     DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
                     socket.receive(packet);
-                    String senderIp = packet.getAddress().getHostAddress();
 
+<<<<<<< HEAD
                     // Handle small packets (PING, AUTH, or PUNCH)
+=======
+                    // Xử lý PING
+>>>>>>> parent of 6cc026f (update new)
                     if (packet.getLength() < 200) {
                         String msg = new String(packet.getData(), 0, packet.getLength());
-
-                        // 1. PING
                         if (msg.startsWith("PING_FROM_P2P_APP")) {
                             String pong = "PONG_FROM_P2P_APP_OK";
                             DatagramPacket reply = new DatagramPacket(
                                     pong.getBytes(), pong.length(),
-                                    packet.getAddress(), packet.getPort());
+                                    packet.getAddress(), packet.getPort()
+                            );
                             socket.send(reply);
                             Logger.log("[RECEIVER] ← PING from " + senderIp + ":" + packet.getPort());
                             Logger.log("[RECEIVER] → PONG");
                             continue;
                         }
+<<<<<<< HEAD
 
                         // 2. HOLE PUNCH packets
                         if (HolePunchingManager.isPunchPacket(msg)) {
@@ -111,6 +139,8 @@ public class FileReceiver {
                     if (!authenticatedIps.contains(senderIp)) {
                         Logger.log("[RECEIVER] ✗ Rejected unauthenticated packet from: " + senderIp);
                         continue;
+=======
+>>>>>>> parent of 6cc026f (update new)
                     }
 
                     // Check Network Mode
@@ -124,15 +154,15 @@ public class FileReceiver {
 
                     // Parse and handle file packet
                     ObjectInputStream ois = new ObjectInputStream(
-                            new ByteArrayInputStream(packet.getData(), 0, packet.getLength()));
+                            new ByteArrayInputStream(packet.getData(), 0, packet.getLength())
+                    );
                     FilePacket fp = (FilePacket) ois.readObject();
 
                     fileSender.sendAck(fp.packetId(), packet.getAddress(), packet.getPort());
                     handleFilePacket(fp, packet.getAddress());
 
                 } catch (SocketException e) {
-                    if (socket.isClosed())
-                        break;
+                    if (socket.isClosed()) break;
                 } catch (Exception e) {
                     // Don't log every error, as punch packets may cause ClassNotFoundException
                     // Only log if it's not a common error

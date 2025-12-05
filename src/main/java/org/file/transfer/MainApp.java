@@ -11,6 +11,7 @@ import org.file.transfer.service.TransferService;
 public class MainApp extends Application {
 
     @Override
+<<<<<<< HEAD
     public void start(Stage primaryStage) throws Exception {
         // Initialize Service
         TransferService.getInstance().initialize(new TransferManager());
@@ -25,6 +26,15 @@ public class MainApp extends Application {
         primaryStage.setOnCloseRequest(e -> {
             System.exit(0);
         });
+=======
+    public void start(Stage stage) throws IOException {
+        FXMLLoader fxmlLoader = new FXMLLoader(MainApp.class.getResource("main.fxml"));
+        Scene scene = new Scene(fxmlLoader.load(), 620, 600);
+        stage.setTitle("P2P File Transfer - UDP (org.file.transfer)");
+        stage.setResizable(false);
+        stage.setScene(scene);
+        stage.show();
+>>>>>>> parent of 6cc026f (update new)
     }
 
     public static void main(String[] args) {
